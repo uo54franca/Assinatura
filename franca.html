@@ -45,7 +45,8 @@ section:before{content:"";position:absolute;width:680px;height:380px;border:55px
 section>*{position:relative}section i{background:#ffffff24;color:white}
 .paper{margin:24px 0;flex:1;background:white;color:black;border-radius:16px;display:grid;place-items:center;padding:22px;min-width:0;grid-template-columns:100%;box-shadow:0 8px 22px #00265033}
 #sig{width:100%;max-width:438px;transform-origin:top left}
-#fit{overflow:hidden;max-width:100%;width:438px}
+#fit{overflow:hidden;width:100%;min-width:0}
+@media(min-width:851px){.paper{padding-inline:14px}}
 #copy{width:100%;background:#fff;color:#06489d;height:54px;font-size:16px}#copy:hover{background:#edf6ff}
 #copy.ok{background:#aff4d6;color:#074831}
 #msg{font-size:14px;text-align:center;color:white;margin:14px 0 0}
@@ -145,10 +146,19 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#082942}
 <script>
 const $=s=>document.querySelector(s),sig=$('#sig'),form=$('#editor'),fone=$('#fone'),btn=$('#copy'),msg=$('#msg')
 function fit(){
- const box=$('#fit'),scale=Math.min(1,box.clientWidth/438)
- sig.style.width='438px';sig.style.transform='scale('+scale+')';box.style.height=Math.ceil(sig.offsetHeight*scale)+'px'
+ const box=$('#fit'),table=sig.firstElementChild
+ const width=Math.max(table.offsetWidth,table.scrollWidth)
+ if(!width||!box.clientWidth)return
+ const scale=Math.min(1.25,box.clientWidth/width)
+ const left=Math.max(0,(box.clientWidth-width*scale)/2)
+ sig.style.width='438px'
+ sig.style.transform='translateX('+left+'px) scale('+scale+')'
+ box.style.height=Math.ceil(sig.offsetHeight*scale)+'px'
 }
-new ResizeObserver(fit).observe(sig);window.addEventListener('resize',fit)
+const previewObserver=new ResizeObserver(fit)
+previewObserver.observe(sig.firstElementChild)
+previewObserver.observe($('.paper'))
+window.addEventListener('resize',fit)
 const logo=$('#marca'),url=logo.src
 function resizeLogo(){logo.width=Math.min(200,Math.ceil(115*logo.naturalWidth/logo.naturalHeight));logo.style.width=logo.width+'px';fit()}
 logo.onload=resizeLogo
